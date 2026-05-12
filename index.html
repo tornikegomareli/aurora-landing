@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aurora — Apple Intelligence glow for SwiftUI</title>
+<meta name="description" content="A native SwiftUI component that draws an Apple Intelligence-style animated glow around any view. Backed by Metal shaders." />
+<style>
+  :root {
+    --bg: #000;
+    --fg: #fff;
+    --fg-dim: rgba(255, 255, 255, 0.5);
+    --fg-fader: rgba(255, 255, 255, 0.28);
+    --border: rgba(255, 255, 255, 0.08);
+    --code-bg: #0a0a0a;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  .container {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* Nav */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand {
+    font-family: "New York", "Iowan Old Style", Georgia, serif;
+    font-size: 22px;
+    font-weight: 300;
+    letter-spacing: -0.4px;
+  }
+
+  .github-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--fg);
+    text-decoration: none;
+    font-size: 13px;
+    letter-spacing: 0.2px;
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+  .github-btn:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.16);
+  }
+  .github-btn svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+
+  /* Hero */
+  .hero {
+    padding: 96px 0 56px;
+    text-align: center;
+  }
+  .hero h1 {
+    font-family: "New York", "Iowan Old Style", Georgia, serif;
+    font-size: clamp(64px, 9vw, 128px);
+    font-weight: 200;
+    letter-spacing: -2px;
+    line-height: 1;
+    margin: 0;
+  }
+  .hero p {
+    margin: 18px auto 0;
+    font-size: clamp(15px, 1.5vw, 18px);
+    color: var(--fg-dim);
+    max-width: 600px;
+    line-height: 1.55;
+  }
+
+  .install {
+    margin-top: 36px;
+    display: inline-block;
+    padding: 12px 18px;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.92);
+    text-align: left;
+  }
+  .install .arrow { color: var(--fg-fader); margin-right: 8px; }
+  .install .str { color: rgba(173, 200, 255, 0.9); }
+
+  /* Gifs */
+  .gifs {
+    padding: 36px 0 80px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .gifs img {
+    width: 100%;
+    border-radius: 16px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--border);
+  }
+  @media (max-width: 760px) {
+    .gifs { grid-template-columns: 1fr; }
+  }
+
+  /* Section */
+  .section {
+    padding: 64px 0;
+    border-top: 1px solid var(--border);
+  }
+  .section h2 {
+    font-family: "New York", Georgia, serif;
+    font-size: clamp(28px, 3.5vw, 38px);
+    font-weight: 300;
+    letter-spacing: -0.4px;
+    margin: 0 0 28px;
+  }
+
+  .features {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px 32px;
+  }
+  @media (max-width: 760px) {
+    .features { grid-template-columns: 1fr; }
+  }
+  .feature h3 {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0 0 6px;
+    letter-spacing: -0.1px;
+  }
+  .feature p {
+    margin: 0;
+    color: var(--fg-dim);
+    line-height: 1.55;
+    font-size: 14px;
+  }
+
+  /* Code block */
+  pre.code {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    overflow-x: auto;
+    font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.92);
+    margin: 0;
+  }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 0;
+    text-align: center;
+    color: var(--fg-fader);
+    font-size: 13px;
+  }
+  footer a {
+    color: var(--fg-dim);
+    text-decoration: none;
+  }
+  footer a:hover { color: var(--fg); }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <nav>
+    <span class="brand">Aurora</span>
+    <a class="github-btn" href="https://github.com/tornikegomareli/Aurora" target="_blank" rel="noopener">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      View on GitHub
+    </a>
+  </nav>
+
+  <section class="hero">
+    <h1>Aurora</h1>
+    <p>Most accurate, simple and customisable Apple Intelligence–style glow for SwiftUI. Backed by Metal shaders.</p>
+    <code class="install">
+      <span class="arrow">→</span>.package(url: <span class="str">"https://github.com/tornikegomareli/Aurora.git"</span>, from: <span class="str">"0.3.0"</span>)
+    </code>
+  </section>
+
+  <div class="gifs">
+    <img src="demo11.gif" alt="Wash tuning" loading="lazy" />
+    <img src="demo22.gif" alt="Hero glow" loading="lazy" />
+    <img src="demo33.gif" alt="Palette gallery" loading="lazy" />
+  </div>
+
+  <section class="section">
+    <h2>What&rsquo;s in the box</h2>
+    <div class="features">
+      <div class="feature">
+        <h3>Native Metal</h3>
+        <p>One fragment shader. No images, no GIFs. Renders at full GPU speed inside any SwiftUI view.</p>
+      </div>
+      <div class="feature">
+        <h3>Six palettes</h3>
+        <p>Apple Intelligence, Sunset, Ocean, Forest, Monochrome, Cyberpunk &mdash; or roll your own from raw RGB.</p>
+      </div>
+      <div class="feature">
+        <h3>Three intro styles</h3>
+        <p>thicknessGrow, borderFill, heartbeat &mdash; pick how the glow appears, dial the speed.</p>
+      </div>
+      <div class="feature">
+        <h3>Four directions</h3>
+        <p>leftToRight, rightToLeft, topToBottom, bottomToTop &mdash; drives wash and border-fill from any side.</p>
+      </div>
+      <div class="feature">
+        <h3>Mood presets</h3>
+        <p>listening, thinking, error, success &mdash; bundles palette and pace for state-aware UI in one line.</p>
+      </div>
+      <div class="feature">
+        <h3>glowWhileLoading</h3>
+        <p>Drop-in modifier for async and AI streaming. Intro on start, outro when done. Zero state plumbing.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Quick start</h2>
+    <pre class="code">import SwiftUI
+import Aurora
+
+struct HeroScreen: View {
+  var body: some View {
+    ZStack {
+      Color.black.ignoresSafeArea()
+      // your content
+    }
+    .overlay {
+      AuroraGlow(.standard).ignoresSafeArea()
+    }
+  }
+}</pre>
+  </section>
+
+  <footer>
+    MIT license &middot; by <a href="https://github.com/tornikegomareli">tornikegomareli</a>
+  </footer>
+
+</div>
+
+</body>
+</html>
